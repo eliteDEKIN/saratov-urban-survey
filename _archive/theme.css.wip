@@ -1,0 +1,163 @@
+﻿/**
+ * Тема оформления сайта «Городская среда».
+ *
+ * Светлая тема — по умолчанию (требование научного руководителя: тёмная тема
+ * «давит» и плохо читается с проектора и на солнце). Тёмная тема включается
+ * переключателем в шапке и запоминается в localStorage под ключом sarTheme.
+ *
+ * Соглашение: цвета задаются тройками каналов «R G B» в переменных --c-*.
+ * Это позволяет и Tailwind-утилитам (rgb(var(--c-...) / <alpha-value>)),
+ * и обычному CSS (rgb(var(--c-...) / .45)) подставлять свою прозрачность.
+ * Производные --line, --muted и т.д. — готовые rgb() для краткости в CSS.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Каналы: поверхности ---- */
+  --c-surface: 246 245 241;      /* фон страницы, тёплый off-white */
+  --c-surface-alt: 238 241 236;  /* чередующиеся секции */
+  --c-card: 255 255 255;         /* карточки */
+
+  /* ---- Каналы: текст. ink — и цвет текста, и основа полупрозрачных
+         линий и мягких подложек. ---- */
+  --c-ink: 20 33 29;             /* «чернильный» тёмно-зелёный */
+
+  /* ---- Каналы: акцент (основные кнопки и инверсные карточки-фокусы) ---- */
+  --c-accent: 20 33 29;
+  --c-accent-ink: 255 255 255;
+
+  /* ---- Каналы: сигнальные цвета (статусы админки) ---- */
+  --c-ok: 22 128 78;
+  --c-danger: 176 58 40;
+
+  /* ---- Производные для обычного CSS ---- */
+  --line: rgb(var(--c-ink) / .12);
+  --line-strong: rgb(var(--c-ink) / .22);
+  --ink: rgb(var(--c-ink));
+  --ink-soft: rgb(var(--c-ink) / .62);
+  --muted: rgb(var(--c-ink) / .5);
+  --muted-strong: rgb(var(--c-ink) / .62);
+  --muted-soft: rgb(var(--c-ink) / .45);
+  --ink-faint: rgb(var(--c-ink) / .3);
+  --card-soft: rgb(var(--c-ink) / .05);
+  --accent: rgb(var(--c-accent));
+  --accent-ink: rgb(var(--c-accent-ink));
+  --accent-soft: rgb(var(--c-accent) / .08);
+  --ok: rgb(var(--c-ok));
+  --danger: rgb(var(--c-danger));
+
+  /* ---- Тени и фоновые эффекты, зависящие от темы ---- */
+  --shadow-soft: 0 18px 40px -12px rgb(var(--c-ink) / .18);
+  --shadow-glow: rgb(var(--c-accent) / .28);
+
+  /* Первый экран: светлая пелена поверх фотографии, чтобы светлый текст
+     оставался читаемым, но фон не выглядел чёрным пятном на проекторе. */
+  --hero-veil:
+    linear-gradient(90deg, rgba(10, 10, 10, .78) 0%, rgba(10, 10, 10, .42) 52%, rgba(10, 10, 10, .22) 100%),
+    linear-gradient(0deg, rgba(10, 10, 10, .88) 0%, transparent 46%, rgba(10, 10, 10, .3) 100%);
+
+  /* Фоновые «свечения»: в светлой теме — мягкие цветные пятна. */
+  --glow-opacity: .5;
+  --glow-orb-1: rgb(63 107 92 / .16);
+  --glow-orb-2: rgb(63 107 92 / .12);
+  --glow-orb-3: rgb(63 107 92 / .09);
+
+  /* Цвет частиц на фоне. */
+  --particle: 32 54 46;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --c-surface: 10 10 10;
+  --c-surface-alt: 14 14 14;
+  --c-card: 17 17 17;
+
+  --c-ink: 255 255 255;
+
+  --c-accent: 255 255 255;
+  --c-accent-ink: 10 10 10;
+
+  --c-ok: 110 231 183;
+  --c-danger: 252 165 165;
+
+  --line: rgb(var(--c-ink) / .1);
+  --line-strong: rgb(var(--c-ink) / .18);
+  --ink-soft: rgb(var(--c-ink) / .65);
+  --muted: rgb(var(--c-ink) / .5);
+  --muted-strong: rgb(var(--c-ink) / .6);
+  --muted-soft: rgb(var(--c-ink) / .4);
+  --ink-faint: rgb(var(--c-ink) / .3);
+  --card-soft: rgb(var(--c-ink) / .06);
+  --accent-soft: rgb(var(--c-accent) / .1);
+
+  --shadow-soft: 0 20px 40px -10px rgb(0 0 0 / .5);
+  --shadow-glow: rgb(var(--c-accent) / .15);
+
+  /* Тёмный первый экран: прежнее затемнение, фото остаётся атмосферным. */
+  --hero-veil:
+    linear-gradient(90deg, rgba(10, 10, 10, .85) 0%, rgba(10, 10, 10, .45) 55%, rgba(10, 10, 10, .25) 100%),
+    linear-gradient(0deg, rgba(10, 10, 10, .92) 0%, transparent 45%, rgba(10, 10, 10, .35) 100%);
+
+  --glow-opacity: .5;
+  --glow-orb-1: rgb(255 255 255 / .06);
+  --glow-orb-2: rgb(255 255 255 / .04);
+  --glow-orb-3: rgb(255 255 255 / .03);
+
+  --particle: 255 255 255;
+}
+
+/* ---- Базовые привязки ---- */
+body { background-color: rgb(var(--c-surface)); color: rgb(var(--c-ink)); }
+
+/* Плавная смена темы. Отключается при системной настройке «уменьшить движение». */
+html.theme-animating,
+html.theme-animating body,
+html.theme-animating body * {
+  transition: background-color .3s ease, border-color .3s ease, color .3s ease, fill .3s ease;
+}
+
+/* Фон под частицами совпадает с темой, чтобы не просвечивал чёрный. */
+#particles-js { background: rgb(var(--c-surface)); }
+
+/* Фоновые «свечения» берут цвет из токенов. */
+.glow-orb { opacity: var(--glow-opacity); }
+.glow-orb-1 { background: var(--glow-orb-1); }
+.glow-orb-2 { background: var(--glow-orb-2); }
+.glow-orb-3 { background: var(--glow-orb-3); }
+
+/* Переключатель темы в шапке. Цвета на ink-токенах: виден и на светлой,
+   и на тёмной шапке, потому что ink — контрастный к surface в обеих темах. */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
+  min-width: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--muted-strong);
+  background: rgb(var(--c-ink) / .04);
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  transition: color .2s, border-color .2s, background .2s;
+}
+.theme-toggle:hover { color: var(--ink); border-color: rgb(var(--c-ink) / .5); background: rgb(var(--c-ink) / .08); }
+.theme-toggle:focus-visible { outline: 2px solid rgb(var(--c-ink) / .5); outline-offset: 2px; }
+.theme-toggle svg { width: 16px; height: 16px; flex: none; }
+/* Иконки: в светлой теме — луна (предложение включить тёмную),
+   в тёмной — солнце. Переключаются чистым CSS по data-theme. */
+.theme-toggle .icon-sun { display: none; }
+.theme-toggle .icon-moon { display: block; }
+:root[data-theme='dark'] .theme-toggle .icon-sun { display: block; }
+:root[data-theme='dark'] .theme-toggle .icon-moon { display: none; }
+.theme-toggle-label { display: none; }
+@media (min-width: 640px) { .theme-toggle-label { display: inline; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-animating, html.theme-animating body, html.theme-animating body * { transition: none; }
+}

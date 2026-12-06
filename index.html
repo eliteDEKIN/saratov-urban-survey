@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="theme-color" content="#f6f5f1" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <title>Городская среда — Саратов</title>
   <link rel="stylesheet" href="vendor/tailwind.css" />
   <link rel="stylesheet" href="vendor/manrope.css" />
+  <link rel="stylesheet" href="theme.css" />
   <link rel="stylesheet" href="design-overrides.css" />
 </head>
-<body class="bg-[#0a0a0a] text-white font-sans antialiased selection:bg-white selection:text-black">
+<body class="bg-surface text-ink font-sans antialiased selection:bg-accent selection:text-accent-ink">
   <div id="particles-js"></div>
   <div id="screen-glow">
     <div class="glow-orb glow-orb-1"></div>
@@ -18,19 +19,24 @@
     <div class="glow-orb glow-orb-3"></div>
   </div>
   <style>
+    /* Канвас частиц лежит ПОВЕРХ фона, но не перехватывает клики:
+       pointer-events: none обязателен, иначе он заблокирует кнопки и ссылки. */
     #particles-js {
       position: fixed;
       top: 0;
       left: 0;
       width: 100%;
       height: 100%;
-      z-index: -1;
-      background: #0a0a0a;
+      z-index: 0;
+      pointer-events: none;
+      background: transparent;
     }
     body {
       position: relative;
       z-index: 1;
     }
+    /* Контент выше частиц, поэтому текст и кнопки остаются кликабельными. */
+    header, main, footer { position: relative; z-index: 2; }
   </style>
   <style>
     #screen-glow {
@@ -47,7 +53,7 @@
       position: absolute;
       border-radius: 50%;
       filter: blur(200px);
-      opacity: 0.5;
+      opacity: 0.45;
       animation: orb-drift 10s ease-in-out infinite alternate;
     }
     .glow-orb-1 {
@@ -55,14 +61,14 @@
       left: -10%;
       width: 800px;
       height: 800px;
-      background: rgba(255,255,255,0.06);
+      background: rgba(63,107,92,0.12);
     }
     .glow-orb-2 {
       bottom: -10%;
       right: -10%;
       width: 900px;
       height: 900px;
-      background: rgba(255,255,255,0.04);
+      background: rgba(63,107,92,0.09);
       animation-delay: 2s;
     }
     .glow-orb-3 {
@@ -70,7 +76,7 @@
       left: 40%;
       width: 700px;
       height: 700px;
-      background: rgba(255,255,255,0.03);
+      background: rgba(63,107,92,0.07);
       animation-delay: 4s;
     }
     @keyframes orb-drift {
@@ -78,60 +84,58 @@
       to { transform: translate(60px, -40px) scale(1.05); }
     }
   </style>
-  <header class="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0a0a0a]/70 backdrop-blur-xl">
+  <header class="fixed inset-x-0 top-0 z-50 border-b border-ink/10 bg-surface/70 backdrop-blur-xl">
     <div class="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 md:px-8">
-      <a class="flex items-center gap-3" href="#top"><span class="grid h-10 w-10 place-items-center rounded-full bg-white text-xl font-extrabold text-black">С</span><span class="text-[11px] uppercase leading-tight tracking-[.18em] text-white/70">Городская<br><b class="text-sm tracking-[.08em] text-white">среда</b></span></a>
-      <nav class="hidden items-center gap-8 text-sm text-white/60 md:flex"><a class="transition hover:text-white" href="#about">О платформе</a><a class="transition hover:text-white" href="#survey">Опрос</a><a class="transition hover:text-white" href="#analytics">Аналитика</a><a class="transition hover:text-white" href="#methodology">Методология</a></nav>
-      <button class="pill-button hidden bg-white px-5 py-3 text-xs font-bold text-black transition hover:bg-white/80 sm:block flex items-center gap-2 justify-center" data-scroll="#survey">Оценить город <span class="text-base">→</span></button>
+      <a class="flex items-center gap-3" href="#top"><span class="grid h-10 w-10 place-items-center rounded-full bg-accent text-xl font-extrabold text-accent-ink">С</span><span class="text-[11px] uppercase leading-tight tracking-[.18em] text-ink/70">Городская<br><b class="text-sm tracking-[.08em] text-ink">среда</b></span></a>
+      <nav class="hidden items-center gap-8 text-sm text-ink/60 md:flex"><a class="transition hover:text-ink" href="#about">О платформе</a><a class="transition hover:text-ink" href="#survey">Опрос</a><a class="transition hover:text-ink" href="#analytics">Аналитика</a><a class="transition hover:text-ink" href="#methodology">Методология</a></nav>
+      <button class="pill-button hidden bg-accent px-5 py-3 text-xs font-bold text-accent-ink transition hover:bg-accent/80 sm:block flex items-center gap-2 justify-center" data-scroll="#survey">Оценить город <span class="text-base">→</span></button>
     </div>
   </header>
 
   <main id="top">
-    <section class="relative flex min-h-screen flex-col justify-end overflow-hidden">
-      <img class="hero-cinema-img absolute inset-0 h-full w-full object-cover" src="saratov-hero.jpg" alt="Панорама Саратова">
-      <div class="hero-cinema-overlay absolute inset-0"></div>
-      <div class="relative z-10 mx-auto w-full max-w-7xl px-5 pb-16 pt-32 md:px-8">
-        <p class="mb-4 text-[10px] uppercase tracking-[.3em] text-white/60">Саратов · город на Волге</p>
-        <h1 class="hero-cinema-title max-w-3xl font-medium leading-[.98] tracking-[-.05em]">Сделаем Саратов<br><span class="text-white/70">удобнее вместе</span></h1>
-        <p class="mt-6 max-w-xl text-base leading-7 text-white/60">Платформа для сбора и анализа мнений жителей о качестве городской инфраструктуры. Ваш голос помогает увидеть город таким, какой он есть.</p>
-        <div class="mt-8 flex flex-wrap items-center gap-4"><button class="pill-button bg-white px-6 py-4 text-sm font-bold text-black transition hover:scale-[1.03]" data-scroll="#survey">Пройти опрос <span class="ml-4 text-lg">→</span></button><button class="rounded-full border border-white/30 bg-white/10 px-6 py-4 text-sm text-white backdrop-blur-md transition hover:bg-white/20" data-scroll="#analytics">Смотреть результаты</button></div>
+    <section class="relative flex flex-col justify-start">
+      <div class="relative z-10 mx-auto w-full max-w-7xl px-5 pb-20 pt-32 md:px-8 md:pb-24 md:pt-44">
+        <p class="mb-5 text-[10px] uppercase tracking-[.3em] text-ink/60">Саратов · город на Волге</p>
+        <h1 class="hero-title max-w-3xl font-medium leading-[.98] tracking-[-.05em] text-ink">Сделаем Саратов<br><span class="text-ink/70">удобнее вместе</span></h1>
+        <p class="mt-6 max-w-xl text-base leading-7 text-ink/60">Платформа для сбора и анализа мнений жителей о качестве городской инфраструктуры. Ваш голос помогает увидеть город таким, какой он есть.</p>
+        <div class="mt-8 flex flex-wrap items-center gap-4"><button class="pill-button bg-accent px-6 py-4 text-sm font-bold text-accent-ink transition hover:scale-[1.03]" data-scroll="#survey">Пройти опрос <span class="ml-4 text-lg">→</span></button><button class="rounded-full border border-ink/30 px-6 py-4 text-sm text-ink transition hover:bg-ink/5" data-scroll="#analytics">Смотреть результаты</button></div>
         <div class="mt-10 flex flex-wrap gap-3">
-          <div class="rounded-2xl border border-white/15 bg-black/30 px-5 py-4 backdrop-blur-md"><strong id="respondents" class="block text-2xl font-semibold tracking-tight">0</strong><span class="mt-1 block text-xs text-white/50">ответов собрано</span></div>
-          <div class="rounded-2xl border border-white/15 bg-black/30 px-5 py-4 backdrop-blur-md"><strong class="block text-2xl font-semibold tracking-tight">6</strong><span class="mt-1 block text-xs text-white/50">направлений</span></div>
-          <div class="rounded-2xl border border-white/15 bg-black/30 px-5 py-4 backdrop-blur-md"><strong class="block text-2xl font-semibold tracking-tight"><span id="heroScore">—</span><span class="text-sm text-white/50"> / 5</span></strong><span class="mt-1 block text-xs text-white/50">средняя оценка</span></div>
+          <div class="rounded-2xl border border-ink/10 bg-card px-5 py-4 text-ink shadow-sm"><strong id="respondents" class="block text-2xl font-semibold tracking-tight">0</strong><span class="mt-1 block text-xs text-ink/50">ответов собрано</span></div>
+          <div class="rounded-2xl border border-ink/10 bg-card px-5 py-4 text-ink shadow-sm"><strong class="block text-2xl font-semibold tracking-tight">6</strong><span class="mt-1 block text-xs text-ink/50">направлений</span></div>
+          <div class="rounded-2xl border border-ink/10 bg-card px-5 py-4 text-ink shadow-sm"><strong class="block text-2xl font-semibold tracking-tight"><span id="heroScore">—</span><span class="text-sm text-ink/50"> / 5</span></strong><span class="mt-1 block text-xs text-ink/50">средняя оценка</span></div>
         </div>
       </div>
     </section>
 
-    <section id="about" class="border-t border-white/10 py-24 md:py-36 reveal"><div class="mx-auto max-w-7xl px-5 md:px-8"><div class="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end"><div><p class="mb-5 text-[10px] uppercase tracking-[.25em] text-white/40">О платформе</p><h2 class="max-w-2xl text-4xl font-medium tracking-[-.05em] md:text-6xl">Что мы <span class="text-white/40">исследуем</span></h2></div><p class="max-w-sm text-sm leading-6 text-white/45">Оценка основана на реальном опыте жителей Саратова и помогает определить приоритеты развития городской инфраструктуры.</p></div><div class="grid gap-3 md:grid-cols-3"><article class="number-card reveal relative min-h-[260px] rounded-3xl bg-[#111111] p-7"><span class="absolute right-7 top-6 text-xs text-white/25">01</span><span class="block text-white/60"><svg class="mb-12" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0m12 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path d="M4 17H2V6a1 1 0 0 1 1-1h14a5 7 0 0 1 5 7v5h-2m-4 0H8"/><path d="m16 5l1.5 7H22M2 10h15M7 5v5m5-5v5"/></svg></span><h3 class="text-xl font-medium">Транспорт</h3><p class="mt-3 max-w-xs text-sm leading-6 text-white/45">Общественный транспорт, маршруты и остановки</p></article><article class="number-card reveal delay-1 relative min-h-[260px] rounded-3xl bg-white p-7 text-black"><span class="absolute right-7 top-6 text-xs text-black/30">02</span><span class="block text-black/60"><svg class="mb-12" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19L8 5m8 0l4 14M12 8V6m0 7v-2m0 7v-2"/></svg></span><h3 class="text-xl font-medium">Дороги</h3><p class="mt-3 max-w-xs text-sm leading-6 text-black/55">Состояние дорожного покрытия и тротуаров</p></article><article class="number-card reveal delay-2 relative min-h-[260px] rounded-3xl bg-[#111111] p-7"><span class="absolute right-7 top-6 text-xs text-white/25">03</span><span class="block text-white/60"><svg class="mb-12" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 5l3 3l-2 1l4 4l-3 1l4 4h-9m2 3v-3m-7-5l-2-2m2 1l2-2M8 21V8m-2.176 8a3 3 0 0 1-2.743-3.69a3 3 0 0 1 .304-4.833A3 3 0 0 1 8 3.77a3 3 0 0 1 4.614 3.707a3 3 0 0 1 .305 4.833A3 3 0 0 1 10 16.005H6z"/></svg></span><h3 class="text-xl font-medium">Благоустройство</h3><p class="mt-3 max-w-xs text-sm leading-6 text-white/45">Парки, дворы, набережные и общественные пространства</p></article></div><div class="mt-3 grid gap-3 md:grid-cols-3"><article class="number-card reveal relative min-h-[210px] rounded-3xl bg-[#111111] p-7 md:col-span-2"><span class="absolute right-7 top-6 text-xs text-white/25">04</span><span class="block text-white/60"><svg class="mb-8" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.46 20.846A12 12 0 0 1 3.5 6A12 12 0 0 0 12 3a12 12 0 0 0 8.5 3a12 12 0 0 1-.09 7.06M15 19l2 2l4-4"/></svg></span><h3 class="text-xl font-medium">Безопасность</h3><p class="mt-3 max-w-xs text-sm leading-6 text-white/45">Освещение улиц и ощущение безопасности</p></article><div class="image-frame reveal overflow-hidden rounded-3xl"><img class="h-full min-h-[210px] w-full object-cover grayscale transition duration-700 hover:scale-105 hover:grayscale-0" src="saratov-detail.jpg" alt="Городская архитектура Саратова"></div></div></div></section>
+    <section id="about" class="border-t border-ink/10 py-24 md:py-36 reveal"><div class="mx-auto max-w-7xl px-5 md:px-8"><div class="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end"><div><p class="mb-5 text-[10px] uppercase tracking-[.25em] text-ink/40">О платформе</p><h2 class="max-w-2xl text-4xl font-medium tracking-[-.05em] md:text-6xl">Что мы <span class="text-ink/40">исследуем</span></h2></div><p class="max-w-sm text-sm leading-6 text-ink/45">Оценка основана на реальном опыте жителей Саратова и помогает определить приоритеты развития городской инфраструктуры.</p></div><div class="grid gap-3 md:grid-cols-3"><article class="number-card reveal relative min-h-[260px] rounded-3xl bg-card p-7"><span class="absolute right-7 top-6 text-xs text-ink/25">01</span><span class="block text-ink/60"><svg class="mb-12" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0m12 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path d="M4 17H2V6a1 1 0 0 1 1-1h14a5 7 0 0 1 5 7v5h-2m-4 0H8"/><path d="m16 5l1.5 7H22M2 10h15M7 5v5m5-5v5"/></svg></span><h3 class="text-xl font-medium">Транспорт</h3><p class="mt-3 max-w-xs text-sm leading-6 text-ink/45">Общественный транспорт, маршруты и остановки</p></article><article class="number-card reveal delay-1 relative min-h-[260px] rounded-3xl bg-accent p-7 text-accent-ink"><span class="absolute right-7 top-6 text-xs text-accent-ink/30">02</span><span class="block text-accent-ink/60"><svg class="mb-12" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19L8 5m8 0l4 14M12 8V6m0 7v-2m0 7v-2"/></svg></span><h3 class="text-xl font-medium">Дороги</h3><p class="mt-3 max-w-xs text-sm leading-6 text-accent-ink/55">Состояние дорожного покрытия и тротуаров</p></article><article class="number-card reveal delay-2 relative min-h-[260px] rounded-3xl bg-card p-7"><span class="absolute right-7 top-6 text-xs text-ink/25">03</span><span class="block text-ink/60"><svg class="mb-12" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 5l3 3l-2 1l4 4l-3 1l4 4h-9m2 3v-3m-7-5l-2-2m2 1l2-2M8 21V8m-2.176 8a3 3 0 0 1-2.743-3.69a3 3 0 0 1 .304-4.833A3 3 0 0 1 8 3.77a3 3 0 0 1 4.614 3.707a3 3 0 0 1 .305 4.833A3 3 0 0 1 10 16.005H6z"/></svg></span><h3 class="text-xl font-medium">Благоустройство</h3><p class="mt-3 max-w-xs text-sm leading-6 text-ink/45">Парки, дворы, набережные и общественные пространства</p></article></div><div class="mt-3 grid gap-3 md:grid-cols-3"><article class="number-card reveal relative min-h-[210px] rounded-3xl bg-card p-7 md:col-span-2"><span class="absolute right-7 top-6 text-xs text-ink/25">04</span><span class="block text-ink/60"><svg class="mb-8" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.46 20.846A12 12 0 0 1 3.5 6A12 12 0 0 0 12 3a12 12 0 0 0 8.5 3a12 12 0 0 1-.09 7.06M15 19l2 2l4-4"/></svg></span><h3 class="text-xl font-medium">Безопасность</h3><p class="mt-3 max-w-xs text-sm leading-6 text-ink/45">Освещение улиц и ощущение безопасности</p></article><div class="image-frame reveal overflow-hidden rounded-3xl"><img class="h-full min-h-[210px] w-full object-cover grayscale transition duration-700 hover:scale-105 hover:grayscale-0" src="saratov-detail.jpg" alt="Городская архитектура Саратова"></div></div></div></section>
 
-    <section id="survey" class="border-t border-white/10 py-24 md:py-36"><div class="mx-auto grid max-w-7xl gap-14 px-5 md:px-8 lg:grid-cols-[.7fr_1.3fr]"><div class="lg:sticky lg:top-28 lg:h-fit"><p class="mb-5 text-[10px] uppercase tracking-[.25em] text-white/40">Ваше мнение</p><h2 class="text-5xl font-medium tracking-[-.06em] md:text-6xl">Оцените<br><span class="text-white/40">Саратов</span></h2><p class="mt-6 max-w-sm text-sm leading-6 text-white/45">Опрос займёт около 2 минут. Поставьте оценку от 1 до 5 по каждому направлению.</p><div class="mt-14 max-w-xs"><div class="mb-3 flex justify-between text-xs text-white/45"><span>Прогресс опроса</span><b id="progressText" class="text-white">0 из 6</b></div><div class="h-1 overflow-hidden rounded-full bg-white/10"><span id="progressBar" class="block h-full w-0 rounded-full bg-white transition-all"></span></div></div></div><form id="surveyForm" class="rounded-3xl border border-white/10 bg-[#111111] p-6 md:p-10"><div id="questions"></div><div class="grid gap-4 border-t border-white/10 pt-7 sm:grid-cols-2"><fieldset class="flex flex-col text-[10px] uppercase tracking-[.16em] text-white/40"><legend class="mb-3 h-4">Ваш пол?</legend><input id="gender" type="hidden"><div class="gender-options"><button type="button" class="gender-option" data-gender="Мужской">Мужской</button><button type="button" class="gender-option" data-gender="Женский">Женский</button></div></fieldset><label class="flex flex-col text-[10px] uppercase tracking-[.16em] text-white/40"><span class="mb-3 h-4">Возраст</span><input id="age" type="number" min="14" max="100" inputmode="numeric" placeholder="Введите возраст" class="age-input rounded-full border border-white/15 bg-white/5 px-4 py-3 text-sm normal-case tracking-normal text-white outline-none placeholder:text-white/30"></label></div><div class="mt-8 flex flex-col items-start justify-between gap-6 border-t border-white/10 pt-7 sm:flex-row sm:items-end"><label class="flex w-full max-w-xs flex-col gap-3 text-[10px] uppercase tracking-[.16em] text-white/40">Ваш район<select id="district" class="rounded-full border border-white/15 bg-white/5 px-4 py-3 text-sm normal-case tracking-normal text-white outline-none"><option class="bg-[#111111]">Выберите район</option><option class="bg-[#111111]">Волжский</option><option class="bg-[#111111]">Октябрьский</option><option class="bg-[#111111]">Фрунзенский</option><option class="bg-[#111111]">Ленинский</option><option class="bg-[#111111]">Заводской</option><option class="bg-[#111111]">Кировский</option></select></label><button class="pill-button w-full bg-white px-6 py-4 text-sm font-bold text-black transition hover:bg-white/80 sm:w-auto" type="submit">Отправить оценку <span class="ml-4 text-lg">→</span></button></div><p id="formMessage" class="mt-5 text-sm text-white/60"></p></form></div></section>
+    <section id="survey" class="border-t border-ink/10 py-24 md:py-36"><div class="mx-auto grid max-w-7xl gap-14 px-5 md:px-8 lg:grid-cols-[.7fr_1.3fr]"><div class="lg:sticky lg:top-28 lg:h-fit"><p class="mb-5 text-[10px] uppercase tracking-[.25em] text-ink/40">Ваше мнение</p><h2 class="text-5xl font-medium tracking-[-.06em] md:text-6xl">Оцените<br><span class="text-ink/40">Саратов</span></h2><p class="mt-6 max-w-sm text-sm leading-6 text-ink/45">Опрос займёт около 2 минут. Оцените 13 аспектов городской среды.</p><div class="mt-14 max-w-xs"><div class="mb-3 flex justify-between text-xs text-ink/45"><span>Прогресс опроса</span><b id="progressText" class="text-ink">0 из 13</b></div><div class="h-1 overflow-hidden rounded-full bg-ink/10"><span id="progressBar" class="block h-full w-0 rounded-full bg-accent transition-all"></span></div></div></div><form id="surveyForm" class="rounded-3xl border border-ink/10 bg-card p-6 md:p-10"><div id="questions"></div><div class="grid gap-4 border-t border-ink/10 pt-7 sm:grid-cols-2"><fieldset class="flex flex-col text-[10px] uppercase tracking-[.16em] text-ink/40"><legend class="mb-3 h-4">Ваш пол?</legend><input id="gender" type="hidden"><div class="gender-options"><button type="button" class="gender-option" data-gender="Мужской">Мужской</button><button type="button" class="gender-option" data-gender="Женский">Женский</button></div></fieldset><label class="flex flex-col text-[10px] uppercase tracking-[.16em] text-ink/40"><span class="mb-3 h-4">Возраст</span><input id="age" type="number" min="14" max="100" inputmode="numeric" placeholder="Введите возраст" class="age-input rounded-full border border-ink/15 bg-ink/5 px-4 py-3 text-sm normal-case tracking-normal text-ink outline-none placeholder:text-ink/30"></label></div><div class="mt-8 flex flex-col items-start justify-between gap-6 border-t border-ink/10 pt-7 sm:flex-row sm:items-end"><label class="flex w-full max-w-xs flex-col gap-3 text-[10px] uppercase tracking-[.16em] text-ink/40">Ваш район<select id="district" class="rounded-full border border-ink/15 bg-ink/5 px-4 py-3 text-sm normal-case tracking-normal text-ink outline-none"><option class="bg-card">Выберите район</option><option class="bg-card">Волжский</option><option class="bg-card">Октябрьский</option><option class="bg-card">Фрунзенский</option><option class="bg-card">Ленинский</option><option class="bg-card">Заводской</option><option class="bg-card">Кировский</option></select></label><button class="pill-button w-full bg-accent px-6 py-4 text-sm font-bold text-accent-ink transition hover:bg-accent/80 sm:w-auto" type="submit">Отправить оценку <span class="ml-4 text-lg">→</span></button></div><p id="formMessage" class="mt-5 text-sm text-ink/60"></p></form><div id="personalResult" class="personal-result" hidden></div></div></section>
 
-    <section id="methodology" class="border-t border-white/10 py-24 md:py-32 reveal delay-1"><div class="mx-auto max-w-7xl px-5 md:px-8"><div class="grid gap-12 lg:grid-cols-[.8fr_1.2fr]"><div><p class="mb-5 text-[10px] uppercase tracking-[.25em] text-white/40">Методология</p><h2 class="text-4xl font-medium tracking-[-.05em] md:text-5xl">Как считаются<br><span class="text-white/40">оценки</span></h2></div><div class="grid gap-3 sm:grid-cols-2"><article class="rounded-3xl border border-white/10 bg-[#111111] p-7"><span class="text-xs text-white/35">01 / Шкала</span><h3 class="mt-8 text-lg font-medium">Оценка от 1 до 5</h3><p class="mt-3 text-sm leading-6 text-white/45">Житель оценивает каждое направление: 1 — очень плохо, 5 — отлично. Ответы собираются отдельно по каждому району.</p></article><article class="rounded-3xl border border-white/10 bg-[#111111] p-7"><span class="text-xs text-white/35">02 / Направления</span><h3 class="mt-8 text-lg font-medium">Средняя оценка</h3><p class="mt-3 text-sm leading-6 text-white/45">Для каждого направления складываются оценки жителей и делятся на количество ответов по нему: S = сумма оценок / число ответов.</p></article><article class="rounded-3xl bg-white p-7 text-black sm:col-span-2"><span class="text-xs text-black/40">03 / Итоговый индекс</span><h3 class="mt-8 text-lg font-medium">Среднее по направлениям</h3><p class="mt-3 max-w-2xl text-sm leading-6 text-black/60">Общий индекс — среднее арифметическое оценок по направлениям для выбранной территории. Показатель рассчитывается по анкетам, сохранённым в общей базе платформы.</p></article></div></div></div></section>
+    <section id="methodology" class="border-t border-ink/10 py-24 md:py-32 reveal delay-1"><div class="mx-auto max-w-7xl px-5 md:px-8"><div class="grid gap-12 lg:grid-cols-[.8fr_1.2fr]"><div><p class="mb-5 text-[10px] uppercase tracking-[.25em] text-ink/40">Методология</p><h2 class="text-4xl font-medium tracking-[-.05em] md:text-5xl">Как считаются<br><span class="text-ink/40">оценки</span></h2></div><div class="grid gap-3 sm:grid-cols-2"><article class="rounded-3xl border border-ink/10 bg-card p-7"><span class="text-xs text-ink/35">01 / Пункты</span><h3 class="mt-8 text-lg font-medium">Оценка от 1 до 5</h3><p class="mt-3 text-sm leading-6 text-ink/45">Анкета состоит из 13 пунктов: каждый оценивает один конкретный объект городской среды — автобусы, тротуары, двор, парки, освещение улиц. Шкала: 1 — очень плохо, 5 — отлично.</p></article><article class="rounded-3xl border border-ink/10 bg-card p-7"><span class="text-xs text-ink/35">02 / Направления</span><h3 class="mt-8 text-lg font-medium">Средняя по направлению</h3><p class="mt-3 text-sm leading-6 text-ink/45">Оценка ответа по направлению — среднее его пунктов. Оценка направления по выборке — среднее этих значений по всем ответам: например, «Транспорт» = среднее по автобусам, трамваям и остановкам.</p></article><article class="rounded-3xl bg-accent p-7 text-accent-ink sm:col-span-2"><span class="text-xs text-accent-ink/40">03 / Итоговый индекс</span><h3 class="mt-8 text-lg font-medium">Среднее по направлениям</h3><p class="mt-3 max-w-2xl text-sm leading-6 text-accent-ink/60">Общий индекс — среднее арифметическое шести направлений для выбранной территории. Привязка пунктов к направлениям одинакова на сайте, в аналитике и в выгрузке, поэтому все показатели считаются согласованно.</p></article></div></div></div></section>
 
-    <section id="analytics" class="border-t border-white/10 bg-[#0e0e0e] py-24 md:py-36 reveal delay-2"><div class="mx-auto max-w-7xl px-5 md:px-8"><div class="mb-14 flex flex-col justify-between gap-7 md:flex-row md:items-end"><div><p class="mb-5 text-[10px] uppercase tracking-[.25em] text-white/40">Открытая аналитика</p><h2 class="text-4xl font-medium tracking-[-.05em] md:text-6xl">Как жители<br><span class="text-white/40">оценивают город</span></h2></div><label class="flex flex-col gap-2 text-[10px] uppercase tracking-[.18em] text-white/40">Район<select id="analyticsDistrict" class="rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm normal-case tracking-normal text-white outline-none"><option class="bg-[#111111]" value="Все районы">Все районы</option><option class="bg-[#111111]">Волжский</option><option class="bg-[#111111]">Октябрьский</option><option class="bg-[#111111]">Фрунзенский</option><option class="bg-[#111111]">Ленинский</option><option class="bg-[#111111]">Заводской</option><option class="bg-[#111111]">Кировский</option></select></label></div><div class="mb-6 flex flex-wrap justify-between gap-2 text-xs text-white/40"><span id="filterStatus">Загружаем данные…</span></div><div class="grid gap-4 lg:grid-cols-[1.4fr_.6fr]"><div class="rounded-3xl border border-white/10 bg-[#111111] p-6 md:p-9"><div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-semibold">Средняя оценка по направлениям</h3></div><div id="bars" class="bars dark-bars"></div></div><div class="flex flex-col items-center justify-center rounded-3xl bg-white p-8 text-center text-black"><span class="text-xs text-black/50">Общий индекс</span><strong id="overallScore" class="mt-5 text-7xl font-medium tracking-[-.08em]">—</strong><div class="mt-4 tracking-[.35em] text-black/70">★★★★★</div><p class="mt-4 text-xs text-black/50">на основе <b id="answerCount" class="text-black">0</b> ответов</p><div class="mt-7 rounded-full bg-black/5 px-4 py-2 text-xs text-black/60">Средняя оценка по выбранным направлениям</div></div></div></div></section>
+    <section id="analytics" class="border-t border-ink/10 bg-surface-alt py-24 md:py-36 reveal delay-2"><div class="mx-auto max-w-7xl px-5 md:px-8"><div class="mb-14 flex flex-col justify-between gap-7 md:flex-row md:items-end"><div><p class="mb-5 text-[10px] uppercase tracking-[.25em] text-ink/40">Открытая аналитика</p><h2 class="text-4xl font-medium tracking-[-.05em] md:text-6xl">Как жители<br><span class="text-ink/40">оценивают город</span></h2></div><label class="flex flex-col gap-2 text-[10px] uppercase tracking-[.18em] text-ink/40">Район<select id="analyticsDistrict" class="rounded-full border border-ink/15 bg-ink/5 px-5 py-3 text-sm normal-case tracking-normal text-ink outline-none"><option class="bg-card" value="Все районы">Все районы</option><option class="bg-card">Волжский</option><option class="bg-card">Октябрьский</option><option class="bg-card">Фрунзенский</option><option class="bg-card">Ленинский</option><option class="bg-card">Заводской</option><option class="bg-card">Кировский</option></select></label></div><div class="mb-6 flex flex-wrap justify-between gap-2 text-xs text-ink/40"><span id="filterStatus">Загружаем данные…</span></div><div class="grid gap-4 lg:grid-cols-[1.4fr_.6fr]"><div class="rounded-3xl border border-ink/10 bg-card p-6 md:p-9"><div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-semibold">Средняя оценка по направлениям</h3></div><div id="bars" class="bars"></div></div><div class="flex flex-col items-center justify-center rounded-3xl bg-accent p-8 text-center text-accent-ink"><span class="text-xs text-accent-ink/50">Общий индекс</span><strong id="overallScore" class="mt-5 text-7xl font-medium tracking-[-.08em]">—</strong><div class="mt-4 tracking-[.35em] text-accent-ink/70">★★★★★</div><p class="mt-4 text-xs text-accent-ink/50">на основе <b id="answerCount" class="text-accent-ink">0</b> ответов</p><div class="mt-7 rounded-full bg-accent-ink/5 px-4 py-2 text-xs text-accent-ink/60">Средняя оценка по выбранным направлениям</div></div></div></div></section>
   </main>
-  <footer class="border-t border-white/10 py-8"><div class="mx-auto flex max-w-7xl flex-col justify-between gap-3 px-5 text-xs text-white/35 md:flex-row md:px-8"><span>© 2026 «Городская среда»</span><span>Исследование качества городской инфраструктуры Саратова</span><a class="text-white/45 transition hover:text-white" href="admin.html">Вход для исследователя</a></div></footer>
-  <script src="app.js?v=20261119"></script>
+  <footer class="border-t border-ink/10 py-8"><div class="mx-auto flex max-w-7xl flex-col justify-between gap-3 px-5 text-xs text-ink/35 md:flex-row md:px-8"><span>© 2026 «Городская среда»</span><span>Исследование качества городской инфраструктуры Саратова</span><a class="text-ink/45 transition hover:text-ink" href="admin.html">Вход для исследователя</a></div></footer>
+  <script src="app.js?v=20261204"></script>
   <script src="vendor/particles.min.js"></script>
   <script>
     particlesJS('particles-js', {
       particles: {
-        number: { value: 60, density: { enable: true, value_area: 1000 } },
-        color: { value: "#ffffff" },
+        number: { value: 70, density: { enable: true, value_area: 900 } },
+        color: { value: "#2f5d4a" },
         shape: { type: "circle" },
-        opacity: { value: 0.35, random: true, anim: { enable: false } },
-        size: { value: 2, random: true },
+        opacity: { value: 0.5, random: true, anim: { enable: false } },
+        size: { value: 3, random: true },
         line_linked: {
           enable: true,
-          distance: 120,
-          color: "#ffffff",
-          opacity: 0.15,
+          distance: 140,
+          color: "#2f5d4a",
+          opacity: 0.28,
           width: 1
         },
         move: {
           enable: true,
-          speed: 1.2,
+          speed: 1,
           direction: "none",
           random: true,
           straight: false,
@@ -140,14 +144,19 @@
         }
       },
       interactivity: {
-        detect_on: "canvas",
+        /* detect_on: "window" — частицы слушают мышь на всём окне, а не на канвасе.
+           Канвас лежит под контентом с pointer-events: none, поэтому события
+           до него не доходят; window решает это, не блокируя клики по кнопкам. */
+        detect_on: "window",
+        /* grab — линии тянутся к курсору (как было в тёмной версии),
+           bubble — точки рядом с курсором подрастают. */
         events: {
           onhover: { enable: true, mode: "grab" },
           onclick: { enable: true, mode: "push" },
           resize: true
         },
         modes: {
-          grab: { distance: 140, line_linked: { opacity: 0.5 } },
+          grab: { distance: 160, line_linked: { opacity: 0.6 } },
           push: { particles_nb: 3 }
         }
       },
