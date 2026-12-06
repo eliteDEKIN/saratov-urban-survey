@@ -11,9 +11,7 @@ module.exports = {
         card: 'rgb(var(--c-card) / <alpha-value>)',
         ink: 'rgb(var(--c-ink) / <alpha-value>)',
         accent: 'rgb(var(--c-accent) / <alpha-value>)',
-        'accent-ink': 'rgb(var(--c-accent-ink) / <alpha-value>)',
-        // legacy
-        night: '#0a0a0a'
+        'accent-ink': 'rgb(var(--c-accent-ink) / <alpha-value>)'
       }
     }
   },
