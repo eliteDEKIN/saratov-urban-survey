@@ -70,6 +70,11 @@ const ITEMS = DIRECTIONS.flatMap(direction =>
 
 const QUESTIONNAIRE_VERSION = 2;
 
+/* Минимум пунктов, оценённых по шкале. Вариант «не пользуюсь» законен,
+   но анкета, где отмечено «не пользуюсь» почти везде, не даёт информации
+   о городе: такой ответ нельзя считать наблюдением. */
+const MIN_RATED = 7;
+
 /* ---------------------------------------------------------------- Рендер анкеты */
 
 const questionsBox = document.querySelector('#questions');
@@ -95,7 +100,10 @@ function renderQuestions() {
           [1, 2, 3, 4, 5].map(n =>
             `<label><input type="radio" name="${item.key}" value="${n}"><span>${n}</span></label>`
           ).join('')
-        }</div>`;
+        }</div>` +
+        /* Тот же name, что у шкалы: вариант взаимоисключающий с оценкой 1–5.
+           Пустое value означает «не пользуюсь» — в базу уйдёт NULL. */
+        `<div class="question-none"><label><input type="radio" name="${item.key}" value=""><span>Не пользуюсь / не могу оценить</span></label></div>`;
       group.appendChild(block);
     });
 
@@ -203,7 +211,9 @@ async function renderAnalytics(district = 'Все районы') {
 
   const rows = DIRECTIONS.map(direction => [direction.name, hasData ? scoreOf(summary, direction.key) : null]);
   const known = rows.filter(([, value]) => value !== null).map(([, value]) => value);
-  const overall = known.length ? known.reduce((sum, value) => sum + value, 0) / known.length : null;
+  const overall = known.length === DIRECTIONS.length
+    ? known.reduce((sum, value) => sum + value, 0) / known.length
+    : null;
 
   document.querySelector('#bars').innerHTML = rows.map(([label, value]) => {
     const shown = value === null ? '—' : value.toFixed(1).replace('.', ',');
@@ -253,18 +263,29 @@ document.querySelector('#surveyForm').addEventListener('submit', async event => 
   const missed = [];
   ITEMS.forEach(item => {
     const chosen = document.querySelector(`input[name="${item.key}"]:checked`);
-    if (chosen) scores[item.key] = Number(chosen.value);
-    else missed.push(item.question);
+    if (!chosen) { missed.push(item.question); return; }
+    /* Пустое value — вариант «не пользуюсь». В базу уходит NULL, и при
+       подсчёте средних такой пункт не участвует (а не считается нулём). */
+    scores[item.key] = chosen.value === '' ? null : Number(chosen.value);
   });
+  const rated = Object.values(scores).filter(value => Number.isFinite(value)).length;
 
   if (missed.length || district === 'Выберите район' || !gender ||
       !Number.isInteger(age) || age < 14 || age > 100) {
     message.textContent = missed.length
-      ? `Осталось ответить на ${missed.length} из ${ITEMS.length} вопросов. Заполните все оценки, укажите пол, возраст и район.`
+      ? `Осталось ответить на ${missed.length} из ${ITEMS.length} вопросов. Поставьте оценку или отметьте «не пользуюсь», укажите пол, возраст и район.`
       : 'Укажите пол, возраст от 14 до 100 лет и выберите район.';
     message.className = 'form-message is-error';
     const firstMissed = missed.length ? document.querySelector(`input[name="${ITEMS.find(i => i.question === missed[0]).key}"]`) : null;
     if (firstMissed) firstMissed.closest('.question').scrollIntoView({behavior: 'smooth', block: 'center'});
+    return;
+  }
+
+  if (rated < MIN_RATED) {
+    message.textContent =
+      `Вы оценили ${rated} из ${ITEMS.length} пунктов. «Не пользуюсь» подходит только к тому, ` +
+      `с чем вы действительно не сталкиваетесь — поставьте оценки хотя бы ${MIN_RATED} пунктам.`;
+    message.className = 'form-message is-error';
     return;
   }
 
@@ -275,32 +296,43 @@ document.querySelector('#surveyForm').addEventListener('submit', async event => 
   message.textContent = 'Отправляем ответ…';
   message.className = 'form-message';
 
+  const local = getLocalResponses();
+  local.push(response);
+  localStorage.setItem(storageKey, JSON.stringify(local));
+
+  /* Сначала пробуем сервер, но ответ не теряем и при ошибке: он уже в
+     localStorage, и человек продолжит в любом случае. */
+  let sentToServer = false;
+  let serverError = null;
   try {
     await saveResponseToSupabase(response);
-
-    const local = getLocalResponses();
-    local.push(response);
-    localStorage.setItem(storageKey, JSON.stringify(local));
-
-    await renderAnalytics(document.querySelector('#analyticsDistrict').value);
-
-    message.textContent = 'Спасибо! Ваш ответ сохранён. Ниже — как вы оценили город по сравнению с другими участниками.';
-    message.className = 'form-message is-success';
-
-    showPersonalResult(response, overallFromSummary);
-
-    event.target.reset();
-    document.querySelector('#gender').value = '';
-    document.querySelectorAll('[data-gender]').forEach(option => option.classList.remove('selected'));
-    updateProgress();
+    sentToServer = true;
   } catch (error) {
-    console.error(error);
-    message.textContent = `Не удалось отправить ответ: ${error.message}`;
-    message.className = 'form-message is-error';
-  } finally {
-    submitButton.disabled = false;
-    submitButton.classList.remove('is-busy');
+    serverError = error;
   }
+
+  await renderAnalytics(document.querySelector('#analyticsDistrict').value);
+
+  let savedText = 'Спасибо! Ваш ответ сохранён.';
+  if (!sentToServer) {
+    /* Сети может не быть (открыли файл без интернета) — ответ остался
+       в этом браузере. Не выдаём это за сохранение на сервере. */
+    savedText = 'Спасибо! Ответ сохранён на этом устройстве. На сервер он не ушёл — ' +
+                'проверьте подключение и отправьте снова позже.';
+    console.warn('Ответ не отправлен на сервер:', serverError && serverError.message);
+  }
+
+  message.textContent = savedText + ' Ниже — как вы оценили город по сравнению с другими участниками.';
+  message.className = sentToServer ? 'form-message is-success' : 'form-message is-warning';
+  showPersonalResult(response, overallFromSummary);
+
+  event.target.reset();
+  document.querySelector('#gender').value = '';
+  document.querySelectorAll('[data-gender]').forEach(option => option.classList.remove('selected'));
+  updateProgress();
+
+  submitButton.disabled = false;
+  submitButton.classList.remove('is-busy');
 });
 
 /* ---------------------------------------------------------------- Личный результат */

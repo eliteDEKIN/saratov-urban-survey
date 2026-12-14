@@ -94,6 +94,46 @@
   outline-offset: 2px;
 }
 
+/* Вариант «не пользуюсь / не могу оценить».
+   Тот же radio-group, что и шкала, поэтому выбор взаимоисключающий. */
+.question-none { margin-top: 10px; }
+.question-none label { display: inline-flex; cursor: pointer; }
+.question-none input { position: absolute; opacity: 0; pointer-events: none; }
+.question-none span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  letter-spacing: .01em;
+  color: var(--muted-soft);
+  transition: color .2s;
+}
+.question-none span::before {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: #fff;
+  transition: background .2s, border-color .2s, box-shadow .2s;
+}
+.question-none span:hover { color: var(--ink); }
+.question-none span:hover::before { border-color: var(--ink); }
+.question-none input:checked + span { color: var(--ink); }
+.question-none input:checked + span::before {
+  background: var(--ink);
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 3px #fff;
+}
+.question-none input:focus-visible + span::before {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+/* Отмечено «не пользуюсь» — шкала приглушается, но остаётся доступной. */
+.question:has(.question-none input:checked) .rating { opacity: .35; }
+
 /* Подсказка шкалы под блоком оценок */
 .rating-hint {
   margin: 10px 0 0;
@@ -128,6 +168,7 @@
 .form-message { margin: 16px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .form-message.is-error { color: var(--danger); }
 .form-message.is-success { color: var(--ok); }
+.form-message.is-warning { color: #9a6b12; }
 
 /* ---------------------------------------------------------------- Личный результат участника */
 .personal-result {

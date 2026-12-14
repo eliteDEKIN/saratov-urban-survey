@@ -162,14 +162,21 @@ function mean(values) {
   return good.length ? good.reduce((a, b) => a + b, 0) / good.length : null;
 }
 
+/* Оценка из строки базы. NULL (ответ «не пользуюсь») не должен стать нулём:
+   Number(null) === 0, и это занизило бы средние. */
+function toScore(value) {
+  if (value === null || value === undefined || value === '') return NaN;
+  return Number(value);
+}
+
 /* Оценка ответа по направлению: среднее его пунктов. */
 function directionScore(row, direction) {
-  return mean(direction.items.map(key => Number(row[key])));
+  return mean(direction.items.map(key => toScore(row[key])));
 }
 
 /* Общая оценка ответа: среднее всех 13 пунктов, которые он заполнил. */
 function avg(row) {
-  return mean(ALL_ITEM_KEYS.map(key => Number(row[key])));
+  return mean(ALL_ITEM_KEYS.map(key => toScore(row[key])));
 }
 
 /* Средняя оценка направления по выборке (только по тем, кто на него ответил). */
@@ -593,4 +600,41 @@ document.querySelector('#settingsOverlay').addEventListener('click', event => {
 document.querySelector('#csvExport').addEventListener('click', () => exportRows('csv'));
 document.querySelector('#xlsxExport').addEventListener('click', () => exportRows('xlsx'));
 
-if (localStorage.getItem('sarAdminAccessToken')) showDashboard();
+/* ============================================================================
+   ВРЕМЕННЫЙ ОТЛАДОЧНЫЙ РЕЖИМ — удалить после проверки адаптива.
+   Адрес admin.html?__audit=1 открывает панель на выдуманных ответах, не
+   обращаясь к Supabase. Нужен, чтобы проверять вёрстку без реальной базы.
+   ============================================================================ */
+if (new URLSearchParams(location.search).get('__audit') === '1') {
+  (function auditMode() {
+    const DIRS = [
+      ['Транспорт', ['bus_service', 'tram_service', 'stop_condition']],
+      ['Дороги', ['road_pavement', 'sidewalk']],
+      ['Благоустройство', ['courtyard', 'park', 'park_capacity']],
+      ['Безопасность', ['street_safety_day', 'street_safety_night']],
+      ['Освещение', ['lighting_street']],
+      ['Экология', ['air_quality', 'green_space']]
+    ];
+    const KEYS = DIRS.flatMap(([, items]) => items);
+    const DISTRICTS = ['Волжский', 'Октябрьский', 'Фрунзенский', 'Ленинский', 'Заводской', 'Кировский'];
+    const rows = [];
+    for (let i = 0; i < 22; i++) {
+      const row = {
+        id: 'demo-' + i,
+        gender: i % 2 ? 'Мужской' : 'Женский',
+        age: 16 + (i * 7) % 60,
+        district: DISTRICTS[i % DISTRICTS.length],
+        created_at: new Date(Date.now() - i * 1.7 * 86400000).toISOString(),
+        questionnaire_version: 2
+      };
+      KEYS.forEach((key, j) => { row[key] = 1 + ((i + j * 3) % 5); });
+      rows.push(row);
+    }
+    loginView.classList.add('hidden');
+    dashboardView.classList.remove('hidden');
+    buildDistricts();
+    allRows = rows;
+    render();
+    setSystemStatus('Отладочный режим: 22 выдуманных ответа, Supabase не используется.', 'ok');
+  })();
+} else if (localStorage.getItem('sarAdminAccessToken')) showDashboard();
